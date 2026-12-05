@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PBP",
+    "SSS"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:paper",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "earth_sociology:town_charter_board",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "itemGroup.earth_sociology": "地球：社会学",
+  "block.earth_sociology.town_charter_board": "城镇宪章公告板",
+  "block.earth_sociology.guild_counter": "行会委托柜台",
+  "block.earth_sociology.market_stall": "市集交易摊",
+  "item.earth_sociology.charter_seal": "城镇宪章印信",
+  "item.earth_sociology.guild_contract": "行会契约卷轴",
+  "item.earth_sociology.civic_ledger": "市政账簿",
+  "item.earth_sociology.diplomatic_token": "外交信物",
+  "tooltip.earth_sociology.discipline": "地球系列 · 聚落社会、行会与市政外交学科",
+  "message.earth_sociology.charter_upgraded": "聚落晋升为【%s】| 颁布法令：%s（活跃行会 %s 个）！",
+  "message.earth_sociology.charter_status": "聚落等级【%s】| 繁荣度：%s | 周边村民：%s | 已注册行会：%s",
+  "message.earth_sociology.guild_fulfilled": "行会物资委托已交付！奖励 %s× 绿宝石 + 行会契约卷轴（当前 %s 个行会联动）。",
+  "message.earth_sociology.guild_token_awarded": "行会契约核销完成！授予外交信物与 3× 绿宝石。",
+  "message.earth_sociology.guild_hint": "手持 4× 铁锭/铜锭/面包/书本右键交付行会委托（全生态已注册 %s 个行会）。",
+  "message.earth_sociology.market_dividend": "领取市政市集分红：%s× 绿宝石 + 城镇宪章印信！",
+  "message.earth_sociology.market_supplies": "以 1× 绿宝石购入市政补给（4× 面包 + 8× 火把）。",
+  "message.earth_sociology.market_hint": "市集交易摊（当前繁荣度 %s）—— 出示外交信物领分红，或持绿宝石购补给。",
+  "message.earth_sociology.ledger_summary": "市政账簿：全生态行会 %s | 市政法令 %s | 周边村民 %s | 神系关系 %s",
+  "message.earth_sociology.diplomatic_aura": "亮出外交信物——获得村庄英雄贸易折扣与市政和谐祝福！"
+}

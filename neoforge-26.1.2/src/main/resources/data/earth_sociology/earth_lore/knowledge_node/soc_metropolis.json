@@ -1,0 +1,12 @@
+{
+  "id": "earth_sociology:soc_metropolis",
+  "discipline": "earth_sociology:soc",
+  "title": "Metropolis Federation Charter",
+  "prerequisites": [
+    "earth_sociology:soc_market_dividends",
+    "earth_sociology:soc_diplomacy"
+  ],
+  "tier": 3,
+  "x": 360,
+  "y": 0
+}

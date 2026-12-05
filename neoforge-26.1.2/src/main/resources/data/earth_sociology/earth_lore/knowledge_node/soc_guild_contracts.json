@@ -1,0 +1,11 @@
+{
+  "id": "earth_sociology:soc_guild_contracts",
+  "discipline": "earth_sociology:soc",
+  "title": "Inter-Discipline Guild Contracts",
+  "prerequisites": [
+    "earth_sociology:soc_root"
+  ],
+  "tier": 1,
+  "x": 120,
+  "y": 90
+}

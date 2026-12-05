@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:emerald",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "earth_sociology:civic_ledger",
+    "count": 1
+  }
+}

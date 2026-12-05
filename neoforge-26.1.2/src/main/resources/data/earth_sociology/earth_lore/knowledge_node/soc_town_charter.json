@@ -1,0 +1,11 @@
+{
+  "id": "earth_sociology:soc_town_charter",
+  "discipline": "earth_sociology:soc",
+  "title": "Town Charters & Settlement Tiers",
+  "prerequisites": [
+    "earth_sociology:soc_root"
+  ],
+  "tier": 1,
+  "x": 120,
+  "y": 0
+}

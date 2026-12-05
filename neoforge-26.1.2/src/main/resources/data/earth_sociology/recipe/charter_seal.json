@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:red_dye",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "earth_sociology:charter_seal",
+    "count": 2
+  }
+}

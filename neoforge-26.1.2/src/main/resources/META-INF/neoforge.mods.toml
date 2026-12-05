@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="AGPL-3.0-only"
+
+[[mods]]
+modId="earth_sociology"
+version="0.1.0"
+displayName="地球：社会学 (Earth: Sociology)"
+authors="xxsxjt"
+description='''
+Independent Civic Sociology, Settlement Charters, Guild Contracts, and Diplomacy discipline mod for the Earth (Hardcore) Series.
+Adds Town Charter Board, Guild Counter, Market Stall, Charter Seal, Guild Contract, Civic Ledger, and Diplomatic Token.
+'''
+
+[[dependencies.earth_sociology]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.earth_sociology]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2,26.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.earth_sociology]]
+modId="earth_core"
+type="required"
+versionRange="[0.7.4,)"
+ordering="AFTER"
+side="BOTH"

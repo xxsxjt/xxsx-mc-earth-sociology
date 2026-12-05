@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "earth_sociology:block/guild_counter_top",
+    "side": "earth_sociology:block/guild_counter_side",
+    "bottom": "earth_sociology:block/guild_counter_side"
+  }
+}

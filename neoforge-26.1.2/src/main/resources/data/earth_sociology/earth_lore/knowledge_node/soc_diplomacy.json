@@ -1,0 +1,11 @@
+{
+  "id": "earth_sociology:soc_diplomacy",
+  "discipline": "earth_sociology:soc",
+  "title": "Diplomatic Envoys & Truce Decrees",
+  "prerequisites": [
+    "earth_sociology:soc_guild_contracts"
+  ],
+  "tier": 2,
+  "x": 240,
+  "y": 90
+}

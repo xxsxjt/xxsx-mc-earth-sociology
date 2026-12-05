@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GPG",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "earth_sociology:guild_counter",
+    "count": 1
+  }
+}

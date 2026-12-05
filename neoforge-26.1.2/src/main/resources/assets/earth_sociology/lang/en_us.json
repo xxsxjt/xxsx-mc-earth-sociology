@@ -1,0 +1,21 @@
+{
+  "itemGroup.earth_sociology": "Earth: Sociology",
+  "block.earth_sociology.town_charter_board": "Town Charter Board",
+  "block.earth_sociology.guild_counter": "Civic Guild Counter",
+  "block.earth_sociology.market_stall": "Settlement Market Stall",
+  "item.earth_sociology.charter_seal": "Royal Charter Seal",
+  "item.earth_sociology.guild_contract": "Guild Commission Contract",
+  "item.earth_sociology.civic_ledger": "Municipal Civic Ledger",
+  "item.earth_sociology.diplomatic_token": "Diplomatic Envoy Token",
+  "tooltip.earth_sociology.discipline": "Earth Series · Sociology, Guilds & Civic Governance",
+  "message.earth_sociology.charter_upgraded": "Settlement promoted to [%s] | Active Decree: %s (%s guilds active)!",
+  "message.earth_sociology.charter_status": "Settlement [%s] | Prosperity: %s | Villagers: %s | Registered Guilds: %s",
+  "message.earth_sociology.guild_fulfilled": "Guild Commission fulfilled! Earned %s× Emerald + Guild Contract (%s active guilds).",
+  "message.earth_sociology.guild_token_awarded": "Guild Contract verified! Awarded Diplomatic Envoy Token + 3× Emerald.",
+  "message.earth_sociology.guild_hint": "Deliver 4× Iron/Copper/Bread/Books to fulfill a Guild Commission (%s guilds registered).",
+  "message.earth_sociology.market_dividend": "Collected civic market dividend: %s× Emerald + Charter Seal!",
+  "message.earth_sociology.market_supplies": "Traded 1× Emerald for civic supplies (4× Bread + 8× Torch).",
+  "message.earth_sociology.market_hint": "Market Stall (Local Prosperity: %s) — redeem Diplomatic Token for dividends or Emerald for supplies.",
+  "message.earth_sociology.ledger_summary": "Civic Ledger: %s Guilds | %s Decrees | %s Nearby Villagers | %s Pantheon Relations",
+  "message.earth_sociology.diplomatic_aura": "Invoked Diplomatic Envoy Token — granted Hero of the Village & Civic Harmony!"
+}
