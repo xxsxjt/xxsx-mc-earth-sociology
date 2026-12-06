@@ -14,11 +14,12 @@ import org.slf4j.Logger;
 @Mod(EarthSociology.MODID)
 public final class EarthSociology {
     public static final String MODID = "earth_sociology";
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.2.0";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public EarthSociology(IEventBus modBus) {
         SociologyBlocks.BLOCKS.register(modBus);
+        SociologyBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         SociologyItems.ITEMS.register(modBus);
         SociologyItems.TABS.register(modBus);
         SociologyCivicBridge.registerAll();

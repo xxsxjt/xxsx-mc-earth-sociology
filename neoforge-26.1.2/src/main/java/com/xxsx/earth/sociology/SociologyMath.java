@@ -34,4 +34,16 @@ public final class SociologyMath {
         int trustBonus = Math.min(4, Math.max(0, trustLevel / 25));
         return Math.min(12, tierBonus + trustBonus);
     }
+
+    public static int tierIndexForProsperity(int prosperity) {
+        if (prosperity >= 120) return 4;
+        if (prosperity >= 80) return 3;
+        if (prosperity >= 45) return 2;
+        if (prosperity >= 20) return 1;
+        return 0;
+    }
+
+    public static int treasuryDividendForTier(int tier) {
+        return Math.max(1, 1 + Math.min(4, Math.max(0, tier)) * 2);
+    }
 }

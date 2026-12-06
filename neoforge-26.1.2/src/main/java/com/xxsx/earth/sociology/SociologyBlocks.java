@@ -17,6 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,7 +54,7 @@ public final class SociologyBlocks {
         return level.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(24.0)).size();
     }
 
-    public static final class TownCharterBoardBlock extends Block {
+    public static final class TownCharterBoardBlock extends Block implements EntityBlock {
         public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 4);
 
         public TownCharterBoardBlock(Properties props) {
@@ -64,30 +68,52 @@ public final class SociologyBlocks {
         }
 
         @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new SociologyBlockEntities.TownCharterBlockEntity(pos, state);
+        }
+
+        @Override
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+            if (level.isClientSide()) return null;
+            return type == SociologyBlockEntities.TOWN_CHARTER_BE.get()
+                    ? (lvl, p, st, be) -> SociologyBlockEntities.TownCharterBlockEntity.serverTick(
+                            lvl, p, st, (SociologyBlockEntities.TownCharterBlockEntity) be)
+                    : null;
+        }
+
+        @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            int curTier = state.getValue(TIER);
-            int villagers = countNearbyVillagers(level, pos);
-            int guilds = EarthCoreApi.sociology().allGuilds().size();
-
+            if (!(level.getBlockEntity(pos) instanceof SociologyBlockEntities.TownCharterBlockEntity be)) return InteractionResult.PASS;
             if (stack.is(SociologyItems.CHARTER_SEAL.get())) {
-                int nextTier = Math.min(4, curTier + 1);
-                level.setBlock(pos, state.setValue(TIER, nextTier), 3);
                 if (!player.isCreative()) stack.shrink(1);
-                var decrees = new ArrayList<>(EarthCoreApi.sociology().allDecrees());
-                String decreeName = decrees.isEmpty() ? "Open Market" : decrees.get(nextTier % decrees.size()).displayName();
-                player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 2400, Math.min(2, nextTier / 2)));
+                int tier = be.addProsperity(25);
+                level.setBlock(pos, state.setValue(TIER, tier), 3);
                 playFx(level, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, ParticleTypes.HAPPY_VILLAGER);
-                player.sendOverlayMessage(Component.translatable(
-                        "message.earth_sociology.charter_upgraded",
-                        SociologyMath.SettlementTier.values()[nextTier].name(), decreeName, guilds));
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_upgraded_v2",
+                        tier, be.prosperity(), be.treasuryEmeralds()));
                 return InteractionResult.SUCCESS;
             }
-            int prosperity = curTier * 450 + SociologyMath.computeProsperityGain(guilds, villagers, 1.15);
-            player.sendOverlayMessage(Component.translatable(
-                    "message.earth_sociology.charter_status",
-                    SociologyMath.SettlementTier.values()[curTier].name(), prosperity, villagers, guilds));
+            if (stack.is(SociologyItems.GUILD_CONTRACT.get())) {
+                if (!player.isCreative()) stack.shrink(1);
+                int tier = be.recordContract();
+                level.setBlock(pos, state.setValue(TIER, tier), 3);
+                playFx(level, pos, SoundEvents.VILLAGER_CELEBRATE, ParticleTypes.ENCHANT);
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_contract_logged",
+                        be.completedContracts(), be.prosperity(), be.treasuryEmeralds()));
+                return InteractionResult.SUCCESS;
+            }
+            if (player.isShiftKeyDown() && be.treasuryEmeralds() > 0) {
+                int taken = be.withdrawTreasury(16);
+                giveOrDrop(player, new ItemStack(Items.EMERALD, taken));
+                playFx(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, ParticleTypes.HAPPY_VILLAGER);
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.treasury_withdrawn", taken));
+                return InteractionResult.SUCCESS;
+            }
+            int villagers = countNearbyVillagers(level, pos);
+            player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_live_status",
+                    state.getValue(TIER), be.prosperity(), villagers, be.treasuryEmeralds(), be.completedContracts()));
             return InteractionResult.CONSUME;
         }
     }

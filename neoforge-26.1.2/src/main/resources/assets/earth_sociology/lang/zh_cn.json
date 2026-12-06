@@ -17,5 +17,9 @@
   "message.earth_sociology.market_supplies": "以 1× 绿宝石购入市政补给（4× 面包 + 8× 火把）。",
   "message.earth_sociology.market_hint": "市集交易摊（当前繁荣度 %s）—— 出示外交信物领分红，或持绿宝石购补给。",
   "message.earth_sociology.ledger_summary": "市政账簿：全生态行会 %s | 市政法令 %s | 周边村民 %s | 神系关系 %s",
-  "message.earth_sociology.diplomatic_aura": "亮出外交信物——获得村庄英雄贸易折扣与市政和谐祝福！"
+  "message.earth_sociology.diplomatic_aura": "亮出外交信物——获得村庄英雄贸易折扣与市政和谐祝福！",
+  "message.earth_sociology.charter_upgraded_v2": "城镇宪章已批复！聚落等级 %s · 繁荣度 %s · 国库 %s 绿宝石",
+  "message.earth_sociology.charter_contract_logged": "已登记第 %s 份行会契约！繁荣度 %s · 国库 %s 绿宝石",
+  "message.earth_sociology.treasury_withdrawn": "从聚落国库提取了 %s 颗绿宝石！",
+  "message.earth_sociology.charter_live_status": "聚落等级 %s · 繁荣度 %s · 村民 %s · 国库 %s · 契约 %s（潜行右键提取国库）"
 }

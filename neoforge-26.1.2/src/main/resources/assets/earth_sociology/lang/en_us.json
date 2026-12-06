@@ -17,5 +17,9 @@
   "message.earth_sociology.market_supplies": "Traded 1× Emerald for civic supplies (4× Bread + 8× Torch).",
   "message.earth_sociology.market_hint": "Market Stall (Local Prosperity: %s) — redeem Diplomatic Token for dividends or Emerald for supplies.",
   "message.earth_sociology.ledger_summary": "Civic Ledger: %s Guilds | %s Decrees | %s Nearby Villagers | %s Pantheon Relations",
-  "message.earth_sociology.diplomatic_aura": "Invoked Diplomatic Envoy Token — granted Hero of the Village & Civic Harmony!"
+  "message.earth_sociology.diplomatic_aura": "Invoked Diplomatic Envoy Token — granted Hero of the Village & Civic Harmony!",
+  "message.earth_sociology.charter_upgraded_v2": "Charter ratified! Settlement Tier %s · Prosperity %s · Treasury %s Emeralds",
+  "message.earth_sociology.charter_contract_logged": "Guild Contract filed (#%s)! Prosperity %s · Treasury %s Emeralds",
+  "message.earth_sociology.treasury_withdrawn": "Collected %s Emeralds from Settlement Treasury!",
+  "message.earth_sociology.charter_live_status": "Town Tier %s · Prosperity %s · Villagers %s · Treasury %s · Contracts %s (Shift+Click to collect)"
 }
