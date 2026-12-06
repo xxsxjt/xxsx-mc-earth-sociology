@@ -1,7 +1,17 @@
-# 地球：社会学 (Earth: Sociology · `earth_sociology`)
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-地球（硬核）系列的独立**聚落社会、行会契约、市政宪章与外交学科模组**（Minecraft `26.1.2` / NeoForge `26.1.2.124` / JDK `25` / `AGPL-3.0-only`）。
+# Earth: Sociology (`earth_sociology`)
 
-- **核心方块**：`town_charter_board`（城镇宪章公告板）、`guild_counter`（行会委托柜台）、`market_stall`（市集交易摊）
-- **核心物品**：`charter_seal`（城镇印信）、`guild_contract`（行会契约卷轴）、`civic_ledger`（市政账簿）、`diplomatic_token`（外交信物）
-- **跨学科联动**：通过 `earth_core v0.7.4` `CivicSettlementRegistry` 自动聚合 `earth_forging`、`earth_chemistry`、`earth_engineering`、`earth_theology` 等已安装学科注册的行会与法令，并提供 `SOC` 可选学识树（6 节点）及 Waystones / MineColonies 软兼容。
+Standalone **settlement society, guild contracts, civic charters, and diplomacy** discipline mod for the Earth (Hardcore) series (Minecraft `26.1.2` / NeoForge `26.1.2.124` / JDK `25` / `AGPL-3.0-only`).
+
+- **Core Blocks**: `town_charter_board` (Town Charter Board), `guild_counter` (Guild Commission Counter), `market_stall` (Market Trade Stall)
+- **Core Items**: `charter_seal` (Town Charter Seal), `guild_contract` (Guild Contract Scroll), `civic_ledger` (Civic Ledger), `diplomatic_token` (Diplomatic Token)
+- **Cross-Discipline Integration**: Automatically aggregates guilds and decrees registered by installed disciplines (`earth_forging`, `earth_chemistry`, `earth_engineering`, `earth_theology`, etc.) via `earth_core v0.7.4` `CivicSettlementRegistry`, provides an optional `SOC` knowledge tree (6 nodes) for `earth_lore`, and includes soft compatibility with Waystones and MineColonies.
+
+## Governance & Compliance
+
+- [NOTICE.md](./NOTICE.md) — Original authorship, public API/format references & non-affiliation notice
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Contribution & bilingual documentation guidelines
+- [SECURITY.md](./SECURITY.md) — Security policy & issue reporting
+- [CHANGELOG.md](./CHANGELOG.md) — Version history
+- [LICENSE](./LICENSE) — GNU AGPLv3
