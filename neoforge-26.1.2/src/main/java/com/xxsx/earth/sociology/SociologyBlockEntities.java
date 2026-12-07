@@ -49,10 +49,16 @@ public final class SociologyBlockEntities {
             return SociologyMath.tierIndexForProsperity(this.prosperity);
         }
 
+        public int depositTreasury(int amount) {
+            int added = Math.max(0, Math.min(amount, 999 - this.treasuryEmeralds));
+            this.treasuryEmeralds += added;
+            setChanged();
+            return added;
+        }
+
         public int recordContract() {
             this.completedContracts++;
             int tier = addProsperity(15);
-            this.treasuryEmeralds = Math.min(999, this.treasuryEmeralds + SociologyMath.treasuryDividendForTier(tier));
             setChanged();
             return tier;
         }
@@ -71,16 +77,7 @@ public final class SociologyBlockEntities {
             if (state.getValue(SociologyBlocks.TownCharterBoardBlock.TIER) != targetTier) {
                 level.setBlock(pos, state.setValue(SociologyBlocks.TownCharterBoardBlock.TIER, targetTier), 3);
             }
-            if (targetTier >= 2 && level instanceof ServerLevel sl) {
-                AABB zone = new AABB(pos).inflate(24.0);
-                for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, zone, ServerPlayer::isAlive)) {
-                    sp.addEffect(new MobEffectInstance(MobEffects.HASTE, 160, 0, true, false, true));
-                    if (targetTier >= 3) {
-                        sp.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 200, 0, true, false, true));
-                    }
-                }
-                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 4, 0.3, 0.2, 0.3, 0.01);
-            }
+            // Stage 9: No free magic Haste/Hero potion aura; charter tracks real settlement tiers & physical treasury.
         }
 
         @Override

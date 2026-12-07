@@ -104,6 +104,15 @@ public final class SociologyBlocks {
                         be.completedContracts(), be.prosperity(), be.treasuryEmeralds()));
                 return InteractionResult.SUCCESS;
             }
+            if (stack.is(Items.EMERALD) && !player.isShiftKeyDown()) {
+                int added = be.depositTreasury(1);
+                if (added > 0) {
+                    if (!player.isCreative()) stack.shrink(1);
+                    playFx(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, ParticleTypes.HAPPY_VILLAGER);
+                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.treasury_deposited", be.treasuryEmeralds()));
+                    return InteractionResult.SUCCESS;
+                }
+            }
             if (player.isShiftKeyDown() && be.treasuryEmeralds() > 0) {
                 int taken = be.withdrawTreasury(16);
                 giveOrDrop(player, new ItemStack(Items.EMERALD, taken));
@@ -125,23 +134,25 @@ public final class SociologyBlocks {
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            // Fulfill a guild supply commission (iron ingots, copper ingots, bread, or paper)
+            int villagers = countNearbyVillagers(level, pos);
+            if (villagers <= 0) {
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.need_villagers"));
+                return InteractionResult.CONSUME;
+            }
             if (stack.is(Items.IRON_INGOT) || stack.is(Items.COPPER_INGOT) || stack.is(Items.BREAD) || stack.is(Items.BOOK)) {
-                if (stack.getCount() >= 4) {
-                    stack.shrink(4);
+                if (stack.getCount() >= 8) {
+                    stack.shrink(8);
                     int guilds = EarthCoreApi.sociology().allGuilds().size();
-                    int emeralds = Math.min(8, 2 + guilds / 2);
-                    giveOrDrop(player, new ItemStack(Items.EMERALD, emeralds));
                     giveOrDrop(player, new ItemStack(SociologyItems.GUILD_CONTRACT.get(), 1));
                     playFx(level, pos, SoundEvents.VILLAGER_CELEBRATE, ParticleTypes.HAPPY_VILLAGER);
-                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.guild_fulfilled", emeralds, guilds));
+                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.guild_fulfilled_v2", villagers, guilds));
                     return InteractionResult.SUCCESS;
                 }
             }
-            if (stack.is(SociologyItems.GUILD_CONTRACT.get())) {
+            if (stack.is(SociologyItems.GUILD_CONTRACT.get()) && player.getOffhandItem().is(Items.EMERALD)) {
                 stack.shrink(1);
+                player.getOffhandItem().shrink(1);
                 giveOrDrop(player, new ItemStack(SociologyItems.DIPLOMATIC_TOKEN.get(), 1));
-                giveOrDrop(player, new ItemStack(Items.EMERALD, 3));
                 playFx(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, ParticleTypes.ENCHANT);
                 player.sendOverlayMessage(Component.translatable("message.earth_sociology.guild_token_awarded"));
                 return InteractionResult.SUCCESS;
@@ -162,13 +173,16 @@ public final class SociologyBlocks {
             int villagers = countNearbyVillagers(level, pos);
             int guilds = EarthCoreApi.sociology().allGuilds().size();
             int prosperity = SociologyMath.computeProsperityGain(guilds, villagers, 1.2) * 5;
-            if (stack.is(SociologyItems.DIPLOMATIC_TOKEN.get())) {
+            if (villagers <= 0) {
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.need_villagers"));
+                return InteractionResult.CONSUME;
+            }
+            if (stack.is(SociologyItems.DIPLOMATIC_TOKEN.get()) && player.getOffhandItem().is(Items.PAPER)) {
                 stack.shrink(1);
-                int dividend = SociologyMath.marketDividendEmeralds(prosperity, 60 + villagers * 10);
-                giveOrDrop(player, new ItemStack(Items.EMERALD, dividend));
+                player.getOffhandItem().shrink(1);
                 giveOrDrop(player, new ItemStack(SociologyItems.CHARTER_SEAL.get(), 1));
                 playFx(level, pos, SoundEvents.VILLAGER_YES, ParticleTypes.HAPPY_VILLAGER);
-                player.sendOverlayMessage(Component.translatable("message.earth_sociology.market_dividend", dividend));
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.market_seal_issued", villagers));
                 return InteractionResult.SUCCESS;
             }
             if (stack.is(Items.EMERALD)) {

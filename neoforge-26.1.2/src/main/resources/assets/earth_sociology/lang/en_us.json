@@ -21,5 +21,10 @@
   "message.earth_sociology.charter_upgraded_v2": "Charter ratified! Settlement Tier %s · Prosperity %s · Treasury %s Emeralds",
   "message.earth_sociology.charter_contract_logged": "Guild Contract filed (#%s)! Prosperity %s · Treasury %s Emeralds",
   "message.earth_sociology.treasury_withdrawn": "Collected %s Emeralds from Settlement Treasury!",
-  "message.earth_sociology.charter_live_status": "Town Tier %s · Prosperity %s · Villagers %s · Treasury %s · Contracts %s (Shift+Click to collect)"
+  "message.earth_sociology.charter_live_status": "Town Tier %s · Prosperity %s · Villagers %s · Treasury %s · Contracts %s (Shift+Click to collect)",
+  "message.earth_sociology.diplomatic_inspect": "Diplomatic Token: %s villagers within 24 blocks (present at Market Stall or Guild Counter).",
+  "message.earth_sociology.treasury_deposited": "Deposited 1 Emerald into Town Treasury (Balance: %s).",
+  "message.earth_sociology.need_villagers": "No nearby villagers! At least 1 villager within 24 blocks is required.",
+  "message.earth_sociology.guild_fulfilled_v2": "Physical commodity commission logged (%s villagers, %s guilds): issued 1 Guild Contract.",
+  "message.earth_sociology.market_seal_issued": "Issued 1 Charter Seal witnessed by %s villagers."
 }

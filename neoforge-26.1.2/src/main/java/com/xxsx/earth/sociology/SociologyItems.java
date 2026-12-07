@@ -80,16 +80,8 @@ public final class SociologyItems {
         @Override
         public InteractionResult use(Level level, Player player, InteractionHand hand) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            if (!player.isShiftKeyDown()) return InteractionResult.PASS;
-            ItemStack stack = player.getItemInHand(hand);
-            if (level instanceof ServerLevel sl) {
-                player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 3600, 0));
-                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
-                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 16, 1.0, 0.5, 1.0, 0.04);
-                sl.playSound(null, player.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.PLAYERS, 0.8f, 1.1f);
-                if (!player.isCreative()) stack.shrink(1);
-                player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_aura"));
-            }
+            int villagers = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(24.0)).size();
+            player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_inspect", villagers));
             return InteractionResult.SUCCESS;
         }
     }

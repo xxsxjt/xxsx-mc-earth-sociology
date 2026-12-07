@@ -21,5 +21,10 @@
   "message.earth_sociology.charter_upgraded_v2": "城镇宪章已批复！聚落等级 %s · 繁荣度 %s · 国库 %s 绿宝石",
   "message.earth_sociology.charter_contract_logged": "已登记第 %s 份行会契约！繁荣度 %s · 国库 %s 绿宝石",
   "message.earth_sociology.treasury_withdrawn": "从聚落国库提取了 %s 颗绿宝石！",
-  "message.earth_sociology.charter_live_status": "聚落等级 %s · 繁荣度 %s · 村民 %s · 国库 %s · 契约 %s（潜行右键提取国库）"
+  "message.earth_sociology.charter_live_status": "聚落等级 %s · 繁荣度 %s · 村民 %s · 国库 %s · 契约 %s（潜行右键提取国库）",
+  "message.earth_sociology.diplomatic_inspect": "外交凭证核验：周边 24 格内共有 %s 名村民（须在集市或行会柜台办理契约，不再凭空赐福）。",
+  "message.earth_sociology.treasury_deposited": "已向城镇国库实缴 1 枚绿宝石（当前国库余额：%s）。",
+  "message.earth_sociology.need_villagers": "聚落人口不足：周边 24 格内至少需要 1 名村民方可运转行会与集市。",
+  "message.earth_sociology.guild_fulfilled_v2": "实物交割完成（%s 名村民见证，登记行会 %s 个），签发 1 份行会契约。",
+  "message.earth_sociology.market_seal_issued": "凭外交凭证与纸张在 %s 名村民见证下核发 1 枚宪章印信。"
 }
