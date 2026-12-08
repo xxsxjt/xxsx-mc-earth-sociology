@@ -1,99 +1,340 @@
 package com.xxsx.earth.sociology;
 
+import com.xxsx.earth.sociology.SociologyRecipeCatalog.CivicOrder;
+import com.xxsx.earth.sociology.SociologyRecipeCatalog.StationKind;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Persistent BlockEntity for Town Charter Board (Earth: Sociology v0.2.0).
+ * Persistent Container + MenuProvider BlockEntities for all 3 Earth: Sociology facilities:
+ * Town Charter Board, Guild Counter, and Market Stall.
  */
 public final class SociologyBlockEntities {
+    public static final int SLOT_PRIMARY = 0;
+    public static final int SLOT_SECONDARY = 1;
+    public static final int SLOT_OUT_0 = 2;
+    public static final int SLOT_OUT_1 = 3;
+    public static final int SLOT_COUNT = 4;
+    public static final int DATA_COUNT = 7;
+
+    public static final int STATUS_IDLE = 0;
+    public static final int STATUS_RUNNING = 1;
+    public static final int STATUS_NEED_VILLAGERS = 2;
+    public static final int STATUS_OUTPUT_FULL = 3;
+    public static final int STATUS_NO_MATCH = 4;
+
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, EarthSociology.MODID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TownCharterBlockEntity>> TOWN_CHARTER_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SociologyStationBlockEntity>> TOWN_CHARTER_BE =
             BLOCK_ENTITY_TYPES.register("town_charter_board", () -> new BlockEntityType<>(
-                    TownCharterBlockEntity::new, SociologyBlocks.TOWN_CHARTER_BOARD.get()));
+                    (pos, state) -> new SociologyStationBlockEntity(SociologyBlockEntities.TOWN_CHARTER_BE.get(), pos, state, StationKind.TOWN_CHARTER_BOARD),
+                    SociologyBlocks.TOWN_CHARTER_BOARD.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SociologyStationBlockEntity>> GUILD_COUNTER_BE =
+            BLOCK_ENTITY_TYPES.register("guild_counter", () -> new BlockEntityType<>(
+                    (pos, state) -> new SociologyStationBlockEntity(SociologyBlockEntities.GUILD_COUNTER_BE.get(), pos, state, StationKind.GUILD_COUNTER),
+                    SociologyBlocks.GUILD_COUNTER.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SociologyStationBlockEntity>> MARKET_STALL_BE =
+            BLOCK_ENTITY_TYPES.register("market_stall", () -> new BlockEntityType<>(
+                    (pos, state) -> new SociologyStationBlockEntity(SociologyBlockEntities.MARKET_STALL_BE.get(), pos, state, StationKind.MARKET_STALL),
+                    SociologyBlocks.MARKET_STALL.get()));
 
     private SociologyBlockEntities() {}
 
-    public static final class TownCharterBlockEntity extends BlockEntity {
+    public static ItemStack stackForId(String itemId, int count) {
+        if (itemId == null || itemId.isEmpty() || count <= 0) return ItemStack.EMPTY;
+        Identifier key = Identifier.tryParse(itemId);
+        if (key == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.getValue(key);
+        if (item == Items.AIR) return ItemStack.EMPTY;
+        return new ItemStack(item, count);
+    }
+
+    public static String idOf(ItemStack stack) {
+        if (stack.isEmpty()) return "";
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    public static final class SociologyStationBlockEntity extends BlockEntity implements Container, MenuProvider {
+        private final StationKind kind;
+        private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
+
+        private int progress;
+        private int maxProgress;
+        private int statusCode = STATUS_IDLE;
         private int prosperity;
         private int treasuryEmeralds;
         private int completedContracts;
+        private int nearbyVillagers;
 
-        public TownCharterBlockEntity(BlockPos pos, BlockState state) {
-            super(TOWN_CHARTER_BE.get(), pos, state);
+        private final ContainerData data = new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> progress;
+                    case 1 -> Math.max(1, maxProgress);
+                    case 2 -> statusCode;
+                    case 3 -> prosperity;
+                    case 4 -> treasuryEmeralds;
+                    case 5 -> nearbyVillagers;
+                    case 6 -> completedContracts;
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+                switch (index) {
+                    case 0 -> progress = value;
+                    case 1 -> maxProgress = Math.max(1, value);
+                    case 2 -> statusCode = value;
+                    case 3 -> prosperity = value;
+                    case 4 -> treasuryEmeralds = value;
+                    case 5 -> nearbyVillagers = value;
+                    case 6 -> completedContracts = value;
+                    default -> {}
+                }
+            }
+
+            @Override
+            public int getCount() {
+                return DATA_COUNT;
+            }
+        };
+
+        public SociologyStationBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, StationKind kind) {
+            super(type, pos, state);
+            this.kind = kind;
+            this.maxProgress = kind.defaultTicks();
         }
 
+        public StationKind kind() { return kind; }
+        public ContainerData containerData() { return data; }
         public int prosperity() { return prosperity; }
         public int treasuryEmeralds() { return treasuryEmeralds; }
         public int completedContracts() { return completedContracts; }
+        public int nearbyVillagers() { return nearbyVillagers; }
 
-        public int addProsperity(int delta) {
-            this.prosperity = Math.max(0, Math.min(500, this.prosperity + delta));
+        public int withdrawTreasuryToOutput(int maxTake) {
+            if (kind != StationKind.TOWN_CHARTER_BOARD || treasuryEmeralds <= 0) return 0;
+            int take = Math.min(maxTake, treasuryEmeralds);
+            ItemStack out = new ItemStack(Items.EMERALD, take);
+            if (!canFitOutput(SLOT_OUT_0, out)) return 0;
+            treasuryEmeralds -= take;
+            insertOutput(SLOT_OUT_0, out);
             setChanged();
-            return SociologyMath.tierIndexForProsperity(this.prosperity);
+            return take;
         }
 
-        public int depositTreasury(int amount) {
-            int added = Math.max(0, Math.min(amount, 999 - this.treasuryEmeralds));
-            this.treasuryEmeralds += added;
-            setChanged();
-            return added;
+        public static void serverTick(Level level, BlockPos pos, BlockState state, SociologyStationBlockEntity be) {
+            be.tickStation(level, pos, state);
         }
 
-        public int recordContract() {
-            this.completedContracts++;
-            int tier = addProsperity(15);
-            setChanged();
-            return tier;
-        }
+        private void tickStation(Level level, BlockPos pos, BlockState state) {
+            boolean dirty = false;
 
-        public int withdrawTreasury(int maxTake) {
-            int taken = Math.min(maxTake, this.treasuryEmeralds);
-            this.treasuryEmeralds -= taken;
-            setChanged();
-            return taken;
-        }
-
-        public static void serverTick(Level level, BlockPos pos, BlockState state, TownCharterBlockEntity be) {
-            if (level.getGameTime() % 100 != 0) return;
-            int villagers = SociologyBlocks.countNearbyVillagers(level, pos);
-            int targetTier = SociologyMath.tierIndexForProsperity(be.prosperity + villagers * 4);
-            if (state.getValue(SociologyBlocks.TownCharterBoardBlock.TIER) != targetTier) {
-                level.setBlock(pos, state.setValue(SociologyBlocks.TownCharterBoardBlock.TIER, targetTier), 3);
+            // Refresh nearby villager census every 20 ticks
+            if (level.getGameTime() % 20 == 0) {
+                nearbyVillagers = SociologyBlocks.countNearbyVillagers(level, pos);
+                if (kind == StationKind.TOWN_CHARTER_BOARD && state.hasProperty(SociologyBlocks.TownCharterBoardBlock.TIER)) {
+                    int targetTier = SociologyMath.tierIndexForProsperity(prosperity + nearbyVillagers * 4);
+                    if (state.getValue(SociologyBlocks.TownCharterBoardBlock.TIER) != targetTier) {
+                        level.setBlock(pos, state.setValue(SociologyBlocks.TownCharterBoardBlock.TIER, targetTier), 3);
+                    }
+                }
             }
-            // Stage 9: No free magic Haste/Hero potion aura; charter tracks real settlement tiers & physical treasury.
+
+            ItemStack primary = items.get(SLOT_PRIMARY);
+            ItemStack secondary = items.get(SLOT_SECONDARY);
+            Optional<CivicOrder> orderOpt = SociologyRecipeCatalog.findMatch(
+                    kind, idOf(primary), primary.getCount(), idOf(secondary), secondary.getCount());
+
+            if (orderOpt.isEmpty()) {
+                statusCode = (primary.isEmpty() && secondary.isEmpty()) ? STATUS_IDLE : STATUS_NO_MATCH;
+                if (progress != 0) {
+                    progress = 0;
+                    dirty = true;
+                }
+                if (dirty) setChanged();
+                return;
+            }
+
+            CivicOrder order = orderOpt.get();
+            if (nearbyVillagers < order.minVillagers()) {
+                statusCode = STATUS_NEED_VILLAGERS;
+                if (progress > 0) {
+                    progress = Math.max(0, progress - 2);
+                    dirty = true;
+                }
+                if (dirty) setChanged();
+                return;
+            }
+
+            // Treasury cap check for deposit
+            if (order.treasuryDelta() > 0 && treasuryEmeralds + order.treasuryDelta() > 999) {
+                statusCode = STATUS_OUTPUT_FULL;
+                return;
+            }
+
+            ItemStack out0 = order.hasPrimaryOutput() ? stackForId(order.out0Id(), order.out0Count()) : ItemStack.EMPTY;
+            ItemStack out1 = order.hasSecondaryOutput() ? stackForId(order.out1Id(), order.out1Count()) : ItemStack.EMPTY;
+
+            if ((!out0.isEmpty() && !canFitOutput(SLOT_OUT_0, out0))
+                    || (!out1.isEmpty() && !canFitOutput(SLOT_OUT_1, out1))) {
+                statusCode = STATUS_OUTPUT_FULL;
+                return;
+            }
+
+            maxProgress = order.processTicks();
+            statusCode = STATUS_RUNNING;
+            progress++;
+            dirty = true;
+
+            if (progress >= maxProgress) {
+                progress = 0;
+                primary.shrink(order.primaryCount());
+                if (order.requiresSecondary()) {
+                    secondary.shrink(order.secondaryCount());
+                }
+                if (order.prosperityGain() > 0) {
+                    prosperity = Math.min(500, prosperity + order.prosperityGain());
+                }
+                if (order.treasuryDelta() > 0) {
+                    treasuryEmeralds = Math.min(999, treasuryEmeralds + order.treasuryDelta());
+                }
+                if (order.logsContract()) {
+                    completedContracts++;
+                }
+                if (!out0.isEmpty()) insertOutput(SLOT_OUT_0, out0);
+                if (!out1.isEmpty()) insertOutput(SLOT_OUT_1, out1);
+
+                if (level instanceof ServerLevel sl) {
+                    sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 6, 0.25, 0.15, 0.25, 0.02);
+                }
+                level.playSound(null, pos,
+                        kind == StationKind.MARKET_STALL ? SoundEvents.VILLAGER_TRADE : SoundEvents.VILLAGER_CELEBRATE,
+                        SoundSource.BLOCKS, 0.6f, 1.1f);
+            }
+
+            if (dirty) setChanged();
+        }
+
+        private boolean canFitOutput(int slot, ItemStack incoming) {
+            if (incoming.isEmpty()) return true;
+            ItemStack existing = items.get(slot);
+            if (existing.isEmpty()) return true;
+            if (!ItemStack.isSameItemSameComponents(existing, incoming)) return false;
+            return existing.getCount() + incoming.getCount() <= Math.min(existing.getMaxStackSize(), getMaxStackSize());
+        }
+
+        private void insertOutput(int slot, ItemStack incoming) {
+            if (incoming.isEmpty()) return;
+            ItemStack existing = items.get(slot);
+            if (existing.isEmpty()) {
+                items.set(slot, incoming.copy());
+            } else {
+                existing.grow(incoming.getCount());
+            }
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return Component.translatable(kind.titleKey());
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
+            return new SociologyStationMenu(containerId, playerInv, this, data);
+        }
+
+        @Override
+        public int getContainerSize() { return SLOT_COUNT; }
+
+        @Override
+        public boolean isEmpty() {
+            for (ItemStack s : items) if (!s.isEmpty()) return false;
+            return true;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) { return items.get(slot); }
+
+        @Override
+        public ItemStack removeItem(int slot, int amount) {
+            ItemStack out = ContainerHelper.removeItem(items, slot, amount);
+            if (!out.isEmpty()) setChanged();
+            return out;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) { return ContainerHelper.takeItem(items, slot); }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            items.set(slot, stack);
+            if (stack.getCount() > getMaxStackSize()) stack.setCount(getMaxStackSize());
+            setChanged();
+        }
+
+        @Override
+        public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
+
+        @Override
+        public void clearContent() { items.clear(); setChanged(); }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            if (slot == SLOT_OUT_0 || slot == SLOT_OUT_1) return false;
+            return SociologyRecipeCatalog.acceptsSlot(kind, slot, idOf(stack));
         }
 
         @Override
         protected void saveAdditional(ValueOutput output) {
             super.saveAdditional(output);
+            ContainerHelper.saveAllItems(output, items);
             output.putInt("prosperity", prosperity);
             output.putInt("treasury_emeralds", treasuryEmeralds);
             output.putInt("completed_contracts", completedContracts);
+            output.putInt("progress", progress);
         }
 
         @Override
         protected void loadAdditional(ValueInput input) {
             super.loadAdditional(input);
+            ContainerHelper.loadAllItems(input, items);
             prosperity = Math.max(0, input.getIntOr("prosperity", 0));
             treasuryEmeralds = Math.max(0, input.getIntOr("treasury_emeralds", 0));
             completedContracts = Math.max(0, input.getIntOr("completed_contracts", 0));
+            progress = Math.max(0, input.getIntOr("progress", 0));
         }
     }
 }
