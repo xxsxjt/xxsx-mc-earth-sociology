@@ -1,7 +1,8 @@
 {
-  "id": "earth_sociology:soc",
   "code": "SOC",
-  "name": "Civic Sociology & Guilds",
+  "order": 19,
   "color": "#34D399",
-  "description": "Settlement charters, multi-discipline guilds, civic trade economics, and diplomacy"
+  "icon": "earth_sociology:town_charter_board",
+  "home_mod": "earth_sociology",
+  "has_root": true
 }

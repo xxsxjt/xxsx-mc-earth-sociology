@@ -47,5 +47,12 @@
   "lore.earth_sociology.soc_metropolis": "【大都会演进】持续归档行会契约并聚集村民，将城镇宪章板推升至 T4 大都会形态。",
   "message.earth_sociology.charter_live_status": "城镇宪章【T%s】| 繁荣度 %s | 周边村民 %s | 国库 %s 绿宝石 | 已履约 %s 份",
   "message.earth_sociology.ledger_summary": "社会学内核：%s 个行会 | %s 项法令 | 周边村民 %s 位 | 跨模组神系 %s 个",
-  "message.earth_sociology.diplomatic_inspect": "使节符节核验：半径 24 格内现有村民 %s 位。"
+  "message.earth_sociology.diplomatic_inspect": "使节符节核验：半径 24 格内现有村民 %s 位。",
+  "earth_lore.discipline.soc": "聚落社会学与行会",
+  "lore.earth_sociology.soc_root.name": "聚落治理基础",
+  "lore.earth_sociology.soc_town_charter.name": "城镇宪章与聚落评级",
+  "lore.earth_sociology.soc_guild_contracts.name": "跨学科行会契约",
+  "lore.earth_sociology.soc_market_dividends.name": "集市贸易与市政分红",
+  "lore.earth_sociology.soc_diplomacy.name": "外交使节与休战敕令",
+  "lore.earth_sociology.soc_metropolis.name": "都会联邦宪章"
 }

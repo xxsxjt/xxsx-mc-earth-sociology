@@ -1,11 +1,32 @@
 {
-  "id": "earth_sociology:soc_town_charter",
   "discipline": "earth_sociology:soc",
-  "title": "Town Charters & Settlement Tiers",
-  "prerequisites": [
-    "earth_sociology:soc_root"
-  ],
   "tier": 1,
-  "x": 120,
-  "y": 0
+  "gate": "soft",
+  "requires": [
+    {
+      "all": "earth_sociology:soc_root"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "ability": "earth_sociology:soc_town_charter"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [],
+  "research": {
+    "items": [
+      {
+        "ingredient": "minecraft:paper",
+        "count": 4
+      }
+    ],
+    "ticks": 400
+  },
+  "fail_codes": [],
+  "name_key": "lore.earth_sociology.soc_town_charter.name",
+  "desc_key": "lore.earth_sociology.soc_town_charter"
 }

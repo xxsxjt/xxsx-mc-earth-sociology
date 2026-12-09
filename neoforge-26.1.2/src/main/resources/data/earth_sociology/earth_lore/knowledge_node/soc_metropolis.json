@@ -1,12 +1,35 @@
 {
-  "id": "earth_sociology:soc_metropolis",
   "discipline": "earth_sociology:soc",
-  "title": "Metropolis Federation Charter",
-  "prerequisites": [
-    "earth_sociology:soc_market_dividends",
-    "earth_sociology:soc_diplomacy"
-  ],
   "tier": 3,
-  "x": 360,
-  "y": 0
+  "gate": "soft",
+  "requires": [
+    {
+      "all": "earth_sociology:soc_market_dividends"
+    },
+    {
+      "all": "earth_sociology:soc_diplomacy"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "ability": "earth_sociology:soc_metropolis"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [],
+  "research": {
+    "items": [
+      {
+        "ingredient": "earth_sociology:diplomatic_token",
+        "count": 1
+      }
+    ],
+    "ticks": 1200
+  },
+  "fail_codes": [],
+  "name_key": "lore.earth_sociology.soc_metropolis.name",
+  "desc_key": "lore.earth_sociology.soc_metropolis"
 }

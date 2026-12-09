@@ -47,5 +47,12 @@
   "lore.earth_sociology.soc_metropolis": "[Metropolis Growth] Combine archived Guild Contracts and villager census growth to reach Tier 4 Metropolis status.",
   "message.earth_sociology.charter_live_status": "Town Charter [T%s] | Prosperity %s | Villagers %s | Treasury %s Em. | Contracts %s",
   "message.earth_sociology.ledger_summary": "Sociology SPI: %s Guilds | %s Decrees | %s Villagers | %s Pantheons",
-  "message.earth_sociology.diplomatic_inspect": "Diplomatic Token Census: %s villagers within 24 blocks."
+  "message.earth_sociology.diplomatic_inspect": "Diplomatic Token Census: %s villagers within 24 blocks.",
+  "earth_lore.discipline.soc": "Civic Sociology & Guilds",
+  "lore.earth_sociology.soc_root.name": "Foundations of Civic Order",
+  "lore.earth_sociology.soc_town_charter.name": "Town Charters & Settlement Tiers",
+  "lore.earth_sociology.soc_guild_contracts.name": "Inter-Discipline Guild Contracts",
+  "lore.earth_sociology.soc_market_dividends.name": "Civic Market Trade & Dividends",
+  "lore.earth_sociology.soc_diplomacy.name": "Diplomatic Envoys & Truce Decrees",
+  "lore.earth_sociology.soc_metropolis.name": "Metropolis Federation Charter"
 }

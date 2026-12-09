@@ -112,8 +112,8 @@ class SociologyStage10ComplianceTest {
 
         assertNoDuplicateDisplayNames(zhCn, "zh_cn.json");
         assertNoDuplicateDisplayNames(enUs, "en_us.json");
-        assertEquals("0.4.0", EarthSociology.VERSION);
-        assertTrue(Files.readString(RES.resolve("META-INF/neoforge.mods.toml")).contains("version = \"0.4.0\""));
+        assertEquals("0.4.1", EarthSociology.VERSION);
+        assertTrue(Files.readString(RES.resolve("META-INF/neoforge.mods.toml")).contains("version = \"0.4.1\""));
     }
 
     private static void assertNoDuplicateDisplayNames(String langJson, String filename) {

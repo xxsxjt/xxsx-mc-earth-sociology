@@ -1,11 +1,32 @@
 {
-  "id": "earth_sociology:soc_diplomacy",
   "discipline": "earth_sociology:soc",
-  "title": "Diplomatic Envoys & Truce Decrees",
-  "prerequisites": [
-    "earth_sociology:soc_guild_contracts"
-  ],
   "tier": 2,
-  "x": 240,
-  "y": 90
+  "gate": "soft",
+  "requires": [
+    {
+      "all": "earth_sociology:soc_guild_contracts"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "ability": "earth_sociology:soc_diplomacy"
+    }
+  ],
+  "literature": [
+    "notes"
+  ],
+  "teachers": [],
+  "research": {
+    "items": [
+      {
+        "ingredient": "earth_sociology:guild_contract",
+        "count": 1
+      }
+    ],
+    "ticks": 800
+  },
+  "fail_codes": [],
+  "name_key": "lore.earth_sociology.soc_diplomacy.name",
+  "desc_key": "lore.earth_sociology.soc_diplomacy"
 }
