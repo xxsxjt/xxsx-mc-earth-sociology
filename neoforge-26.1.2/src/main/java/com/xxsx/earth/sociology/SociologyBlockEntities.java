@@ -28,7 +28,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -147,6 +154,46 @@ public final class SociologyBlockEntities {
         public int treasuryEmeralds() { return treasuryEmeralds; }
         public int completedContracts() { return completedContracts; }
         public int nearbyVillagers() { return nearbyVillagers; }
+        private int civicPolicy = 0; // 0=Industry, 1=Frontier Watch, 2=Grand Bazaar
+        private long lastRallyTick = -1000L;
+
+        public int cycleCivicPolicy() {
+            civicPolicy = (civicPolicy + 1) % 3;
+            syncToClient();
+            return civicPolicy;
+        }
+        public int civicPolicy() { return civicPolicy; }
+
+        public boolean canRally(long now) { return now - lastRallyTick >= 600L; }
+        public void markRally(long now) { lastRallyTick = now; }
+
+        public int collectDividendEmeralds() {
+            int take = Math.min(8, Math.max(0, treasuryEmeralds));
+            if (take > 0) {
+                treasuryEmeralds -= take;
+                syncToClient();
+            }
+            return take;
+        }
+
+        public void syncToClient() {
+            setChanged();
+            if (level instanceof ServerLevel sl) {
+                BlockState st = getBlockState();
+                sl.sendBlockUpdated(worldPosition, st, st, Block.UPDATE_ALL);
+            }
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveWithoutMetadata(registries);
+        }
+
+        @Override
+        @Nullable
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
+        }
 
         public int withdrawTreasuryToOutput(int maxTake) {
             if (kind != StationKind.TOWN_CHARTER_BOARD || treasuryEmeralds <= 0) return 0;
@@ -334,7 +381,7 @@ public final class SociologyBlockEntities {
         public void setItem(int slot, ItemStack stack) {
             items.set(slot, stack);
             if (stack.getCount() > getMaxStackSize()) stack.setCount(getMaxStackSize());
-            setChanged();
+            syncToClient();
         }
 
         @Override

@@ -1,6 +1,8 @@
 package com.xxsx.earth.sociology.client;
 
 import com.xxsx.earth.sociology.EarthSociology;
+import com.xxsx.earth.sociology.SociologyBlockEntities;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.IEventBus;
@@ -13,7 +15,14 @@ public final class EarthSociologyClient {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(EarthSociologyClient::registerMenuScreens);
+        modBus.addListener(EarthSociologyClient::registerBlockEntityRenderers);
         NeoForge.EVENT_BUS.addListener(EarthSociologyClient::onTooltip);
+    }
+
+    private static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(SociologyBlockEntities.TOWN_CHARTER_BE.get(), SociologyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(SociologyBlockEntities.GUILD_COUNTER_BE.get(), SociologyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(SociologyBlockEntities.MARKET_STALL_BE.get(), SociologyBlockEntityRenderer::new);
     }
 
     private static void registerMenuScreens(RegisterMenuScreensEvent event) {

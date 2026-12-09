@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_sociology:guild_counter"
+    },
+    "title": {
+      "translate": "advancement.earth_sociology.guild_counter.title"
+    },
+    "description": {
+      "translate": "advancement.earth_sociology.guild_counter.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_sociology:guild_counter"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_sociology:sociology/root"
+}

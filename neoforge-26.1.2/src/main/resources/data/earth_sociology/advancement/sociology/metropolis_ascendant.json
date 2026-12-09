@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_sociology:charter_seal"
+    },
+    "title": {
+      "translate": "advancement.earth_sociology.metropolis_ascendant.title"
+    },
+    "description": {
+      "translate": "advancement.earth_sociology.metropolis_ascendant.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_sociology:charter_seal"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_sociology:sociology/diplomatic_envoy"
+}
