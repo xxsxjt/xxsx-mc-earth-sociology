@@ -1,19 +1,79 @@
 {
   "variants": {
-    "tier=0": {
+    "facing=north,tier=0": {
       "model": "earth_sociology:block/town_charter_board"
     },
-    "tier=1": {
+    "facing=north,tier=1": {
       "model": "earth_sociology:block/town_charter_board"
     },
-    "tier=2": {
+    "facing=north,tier=2": {
       "model": "earth_sociology:block/town_charter_board"
     },
-    "tier=3": {
-      "model": "earth_sociology:block/town_charter_board"
+    "facing=north,tier=3": {
+      "model": "earth_sociology:block/town_charter_board_metropolis"
     },
-    "tier=4": {
-      "model": "earth_sociology:block/town_charter_board"
+    "facing=north,tier=4": {
+      "model": "earth_sociology:block/town_charter_board_metropolis"
+    },
+    "facing=east,tier=0": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 90
+    },
+    "facing=east,tier=1": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 90
+    },
+    "facing=east,tier=2": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 90
+    },
+    "facing=east,tier=3": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 90
+    },
+    "facing=east,tier=4": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 90
+    },
+    "facing=south,tier=0": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 180
+    },
+    "facing=south,tier=1": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 180
+    },
+    "facing=south,tier=2": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 180
+    },
+    "facing=south,tier=3": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 180
+    },
+    "facing=south,tier=4": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 180
+    },
+    "facing=west,tier=0": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 270
+    },
+    "facing=west,tier=1": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 270
+    },
+    "facing=west,tier=2": {
+      "model": "earth_sociology:block/town_charter_board",
+      "y": 270
+    },
+    "facing=west,tier=3": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 270
+    },
+    "facing=west,tier=4": {
+      "model": "earth_sociology:block/town_charter_board_metropolis",
+      "y": 270
     }
   }
 }

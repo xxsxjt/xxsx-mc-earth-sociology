@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -80,8 +81,33 @@ public final class SociologyItems {
         @Override
         public InteractionResult use(Level level, Player player, InteractionHand hand) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            int villagers = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(24.0)).size();
-            player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_inspect", villagers));
+            ItemStack stack = player.getItemInHand(hand);
+            var villagers = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(18.0));
+            var hostiles = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(10.0));
+            if (villagers.isEmpty() && hostiles.isEmpty()) {
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_inspect", 0));
+                return InteractionResult.SUCCESS;
+            }
+            if (!villagers.isEmpty()) {
+                player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 2400, 0));
+                for (Villager v : villagers) {
+                    v.heal(6.0F);
+                }
+            }
+            for (Monster m : hostiles) {
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1));
+                m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1));
+            }
+            if (level instanceof ServerLevel sl) {
+                sl.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.9F, 1.15F);
+                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 18, 1.2, 0.5, 1.2, 0.04);
+                sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.1, player.getZ(), 12, 1.0, 0.4, 1.0, 0.03);
+            }
+            if (!player.isCreative()) {
+                stack.shrink(1);
+            }
+            player.getCooldowns().addCooldown(stack, 40);
+            player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_inspect", villagers.size()));
             return InteractionResult.SUCCESS;
         }
     }

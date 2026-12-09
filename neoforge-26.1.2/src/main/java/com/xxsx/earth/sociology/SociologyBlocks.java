@@ -3,11 +3,11 @@ package com.xxsx.earth.sociology;
 import com.xxsx.earth.sociology.SociologyBlockEntities.SociologyStationBlockEntity;
 import com.xxsx.earth.sociology.SociologyRecipeCatalog.StationKind;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -15,9 +15,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -25,14 +29,20 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * All 3 Earth: Sociology v0.4.0 civic stations implement EntityBlock + Vanilla+ MenuProvider GUI.
+ * All 3 Earth: Sociology v0.5.0 civic stations:
+ * - Sculpted 3D non-occluding architectural models with FACING & custom VoxelShapes
+ * - Living Town Charter Civic Decree Auras (Tier 1..4) & Metropolis golden shimmer
  */
 public final class SociologyBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(EarthSociology.MODID);
@@ -40,19 +50,18 @@ public final class SociologyBlocks {
     public static final DeferredBlock<Block> TOWN_CHARTER_BOARD = BLOCKS.registerBlock(
             "town_charter_board",
             TownCharterBoardBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)
+            () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion()
+                    .lightLevel(s -> s.getValue(TownCharterBoardBlock.TIER) >= 3 ? 9 : 0)
     );
-
     public static final DeferredBlock<Block> GUILD_COUNTER = BLOCKS.registerBlock(
             "guild_counter",
             GuildCounterBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD)
+            () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion()
     );
-
     public static final DeferredBlock<Block> MARKET_STALL = BLOCKS.registerBlock(
             "market_stall",
             MarketStallBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(2.2f).sound(SoundType.WOOD)
+            () -> BlockBehaviour.Properties.of().strength(2.2f).sound(SoundType.WOOD).noOcclusion()
     );
 
     private SociologyBlocks() {}
@@ -78,16 +87,49 @@ public final class SociologyBlocks {
     }
 
     public static final class TownCharterBoardBlock extends Block implements EntityBlock {
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 4);
+        private static final VoxelShape SHAPE = Block.box(0.5D, 0.0D, 3.0D, 15.5D, 15.5D, 13.0D);
 
         public TownCharterBoardBlock(Properties props) {
             super(props);
-            this.registerDefaultState(this.stateDefinition.any().setValue(TIER, 0));
+            this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TIER, 0));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(TIER);
+            builder.add(FACING, TIER);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()).setValue(TIER, 0);
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (state.getValue(TIER) >= 3 && random.nextFloat() < 0.35F) {
+                level.addParticle(ParticleTypes.END_ROD,
+                        pos.getX() + 0.2D + random.nextDouble() * 0.6D,
+                        pos.getY() + 1.05D,
+                        pos.getZ() + 0.2D + random.nextDouble() * 0.6D,
+                        0.0D, 0.025D, 0.0D);
+            }
         }
 
         @Override
@@ -111,15 +153,6 @@ public final class SociologyBlocks {
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-            if (stack.is(SociologyItems.CIVIC_LEDGER.get())) {
-                if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
-                    int villagers = countNearbyVillagers(level, pos);
-                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_live_status",
-                            state.getValue(TIER), be.prosperity(), villagers, be.treasuryEmeralds(), be.completedContracts()));
-                    level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7f, 1.0f);
-                }
-                return InteractionResult.SUCCESS;
-            }
             return openStationMenu(level, pos, player);
         }
 
@@ -131,7 +164,38 @@ public final class SociologyBlocks {
     }
 
     public static final class GuildCounterBlock extends Block implements EntityBlock {
-        public GuildCounterBlock(Properties props) { super(props); }
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.5D, 16.0D, 14.5D, 15.5D);
+
+        public GuildCounterBlock(Properties props) {
+            super(props);
+            this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
 
         @Override
         public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -165,7 +229,38 @@ public final class SociologyBlocks {
     }
 
     public static final class MarketStallBlock extends Block implements EntityBlock {
-        public MarketStallBlock(Properties props) { super(props); }
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 15.5D, 16.0D);
+
+        public MarketStallBlock(Properties props) {
+            super(props);
+            this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
 
         @Override
         public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

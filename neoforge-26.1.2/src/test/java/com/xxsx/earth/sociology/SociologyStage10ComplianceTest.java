@@ -112,8 +112,8 @@ class SociologyStage10ComplianceTest {
 
         assertNoDuplicateDisplayNames(zhCn, "zh_cn.json");
         assertNoDuplicateDisplayNames(enUs, "en_us.json");
-        assertEquals("0.4.1", EarthSociology.VERSION);
-        assertTrue(Files.readString(RES.resolve("META-INF/neoforge.mods.toml")).contains("version = \"0.4.1\""));
+        assertEquals("0.5.0", EarthSociology.VERSION);
+        assertTrue(Files.readString(RES.resolve("META-INF/neoforge.mods.toml")).contains("version = \"0.5.0\""));
     }
 
     private static void assertNoDuplicateDisplayNames(String langJson, String filename) {
@@ -123,6 +123,20 @@ class SociologyStage10ComplianceTest {
         while (m.find()) {
             String prev = seen.putIfAbsent(m.group(2), m.group(1));
             assertNull(prev, "[LANG-DUP-NAME] Duplicate [" + m.group(2) + "] in " + filename);
+        }
+    }
+
+    @Test
+    void allBlockModelsAreSculpted3D() throws Exception {
+        Path modelDir = RES.resolve("assets/earth_sociology/models/block");
+        try (var stream = Files.list(modelDir)) {
+            var files = stream.filter(p -> p.toString().endsWith(".json")).toList();
+            assertFalse(files.isEmpty());
+            for (Path f : files) {
+                String json = Files.readString(f);
+                assertFalse(json.contains("minecraft:block/cube_all"), "Flat cube_all forbidden: " + f.getFileName());
+                assertTrue(json.contains("\"elements\""), "Block model must define 3D elements: " + f.getFileName());
+            }
         }
     }
 }

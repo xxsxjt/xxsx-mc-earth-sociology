@@ -17,7 +17,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
@@ -166,9 +170,37 @@ public final class SociologyBlockEntities {
             if (level.getGameTime() % 20 == 0) {
                 nearbyVillagers = SociologyBlocks.countNearbyVillagers(level, pos);
                 if (kind == StationKind.TOWN_CHARTER_BOARD && state.hasProperty(SociologyBlocks.TownCharterBoardBlock.TIER)) {
+                    int prevTier = state.getValue(SociologyBlocks.TownCharterBoardBlock.TIER);
                     int targetTier = SociologyMath.tierIndexForProsperity(prosperity + nearbyVillagers * 4);
-                    if (state.getValue(SociologyBlocks.TownCharterBoardBlock.TIER) != targetTier) {
+                    if (prevTier != targetTier) {
                         level.setBlock(pos, state.setValue(SociologyBlocks.TownCharterBoardBlock.TIER, targetTier), 3);
+                        if (targetTier > prevTier && level instanceof ServerLevel sl) {
+                            sl.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.05F);
+                            sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 22, 0.7, 0.5, 0.7, 0.05);
+                        }
+                    }
+                    // Living Civic Decree Aura every 80 ticks (4s) for Tier >= 1 settlements!
+                    if (targetTier >= 1 && level.getGameTime() % 80 == 0) {
+                        double radius = targetTier >= 3 ? 32.0D : 22.0D;
+                        AABB auraBox = new AABB(pos).inflate(radius);
+                        for (Player p : level.getEntitiesOfClass(Player.class, auraBox)) {
+                            p.addEffect(new MobEffectInstance(MobEffects.HASTE, 120, 0, true, false));
+                            if (targetTier >= 2) {
+                                p.addEffect(new MobEffectInstance(MobEffects.SPEED, 120, 0, true, false));
+                            }
+                            if (targetTier >= 3) {
+                                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0, true, false));
+                            }
+                            if (targetTier >= 4) {
+                                p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 200, 0, true, false));
+                            }
+                        }
+                        if (targetTier >= 3) {
+                            for (Monster mob : level.getEntitiesOfClass(Monster.class, new AABB(pos).inflate(18.0D))) {
+                                mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0, true, true));
+                                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, true, false));
+                            }
+                        }
                     }
                 }
             }
