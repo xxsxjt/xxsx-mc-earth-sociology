@@ -89,10 +89,7 @@ public final class SociologyBlocks {
     }
 
     private static void dropStationContents(Level level, BlockPos pos, Block block) {
-        if (level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
-            Containers.dropContents(level, pos, (Container) be);
-            level.updateNeighbourForOutputSignal(pos, block);
-        }
+        level.updateNeighbourForOutputSignal(pos, block);
     }
 
     public static final class TownCharterBoardBlock extends Block implements EntityBlock {
@@ -156,12 +153,45 @@ public final class SociologyBlocks {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isShiftKeyDown()) {
+                if (!level.isClientSide() && level instanceof ServerLevel sl
+                        && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                    long now = sl.getGameTime();
+                    if (!be.canRally(now)) {
+                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.rally_cooldown"));
+                        return InteractionResult.SUCCESS;
+                    }
+                    be.markRally(now);
+                    AABB area = new AABB(pos).inflate(32.0D);
+                    int mobs = 0;
+                    for (Monster m : sl.getEntitiesOfClass(Monster.class, area)) {
+                        m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
+                        m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 1));
+                        mobs++;
+                    }
+                    for (Villager v : sl.getEntitiesOfClass(Villager.class, area)) {
+                        v.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 1));
+                        v.heal(6.0F);
+                    }
+                    player.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 0));
+                    sl.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.2F, 1.0F);
+                    sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.25, pos.getZ() + 0.5, 24, 1.0, 0.5, 1.0, 0.05);
+                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.rally_bell", mobs));
+                }
+                return InteractionResult.SUCCESS;
+            }
             return openStationMenu(level, pos, player);
         }
 
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+            if (stack.is(SociologyItems.CIVIC_LEDGER.get()) && !level.isClientSide()
+                    && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_live_status",
+                        state.getValue(TIER), be.prosperity(), be.nearbyVillagers(), be.treasuryEmeralds(), be.completedContracts()));
+                return InteractionResult.SUCCESS;
+            }
             return openStationMenu(level, pos, player);
         }
 
@@ -232,6 +262,16 @@ public final class SociologyBlocks {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isShiftKeyDown()) {
+                if (!level.isClientSide() && level instanceof ServerLevel sl
+                        && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                    int policy = be.cycleCivicPolicy();
+                    sl.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.9F, 1.15F);
+                    sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.35, 0.25, 0.35, 0.02);
+                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.policy_" + policy));
+                }
+                return InteractionResult.SUCCESS;
+            }
             return openStationMenu(level, pos, player);
         }
 
@@ -307,6 +347,24 @@ public final class SociologyBlocks {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isShiftKeyDown()) {
+                if (!level.isClientSide() && level instanceof ServerLevel sl
+                        && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                    int paid = be.collectDividendEmeralds();
+                    if (paid > 0) {
+                        ItemStack payout = new ItemStack(Items.EMERALD, paid);
+                        if (!player.getInventory().add(payout)) {
+                            player.drop(payout, false);
+                        }
+                        sl.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.85F, 1.2F);
+                        sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 12, 0.35, 0.25, 0.35, 0.03);
+                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.dividend_paid", paid));
+                    } else {
+                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.dividend_empty"));
+                    }
+                }
+                return InteractionResult.SUCCESS;
+            }
             return openStationMenu(level, pos, player);
         }
 

@@ -23,7 +23,7 @@ import org.slf4j.Logger;
 @Mod(EarthSociology.MODID)
 public final class EarthSociology {
     public static final String MODID = "earth_sociology";
-    public static final String VERSION = "0.6.2";
+    public static final String VERSION = "0.6.3";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final DeferredRegister<MenuType<?>> MENUS =

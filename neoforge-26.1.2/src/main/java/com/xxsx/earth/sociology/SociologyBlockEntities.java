@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -115,6 +116,15 @@ public final class SociologyBlockEntities {
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
             return direction == Direction.DOWN && index >= SLOT_OUT_0;
         }
+        @Override
+        public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+            if (level != null && !level.isClientSide()) {
+                Containers.dropContents(level, pos, this);
+                level.updateNeighbourForOutputSignal(pos, state.getBlock());
+            }
+            super.preRemoveSideEffects(pos, state);
+        }
+
         private final StationKind kind;
         private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
 
@@ -271,6 +281,19 @@ public final class SociologyBlockEntities {
                 }
             }
 
+            if (kind == StationKind.GUILD_COUNTER && nearbyVillagers >= 1 && level.getGameTime() % 80 == 0) {
+                AABB policyBox = new AABB(pos).inflate(20.0D);
+                for (Player p : level.getEntitiesOfClass(Player.class, policyBox)) {
+                    if (civicPolicy == 0) {
+                        p.addEffect(new MobEffectInstance(MobEffects.HASTE, 120, 0, true, false));
+                    } else if (civicPolicy == 1) {
+                        p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 0, true, false));
+                    } else {
+                        p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 140, 0, true, false));
+                    }
+                }
+            }
+
             ItemStack primary = items.get(SLOT_PRIMARY);
             ItemStack secondary = items.get(SLOT_SECONDARY);
             Optional<CivicOrder> orderOpt = SociologyRecipeCatalog.findMatch(
@@ -423,6 +446,7 @@ public final class SociologyBlockEntities {
             output.putInt("treasury_emeralds", treasuryEmeralds);
             output.putInt("completed_contracts", completedContracts);
             output.putInt("progress", progress);
+            output.putInt("civic_policy", civicPolicy);
         }
 
         @Override
@@ -433,6 +457,7 @@ public final class SociologyBlockEntities {
             treasuryEmeralds = Math.max(0, input.getIntOr("treasury_emeralds", 0));
             completedContracts = Math.max(0, input.getIntOr("completed_contracts", 0));
             progress = Math.max(0, input.getIntOr("progress", 0));
+            civicPolicy = Math.max(0, Math.min(2, input.getIntOr("civic_policy", 0)));
         }
     }
 }
