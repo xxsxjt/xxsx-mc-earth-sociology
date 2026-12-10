@@ -73,5 +73,6 @@
   "advancement.earth_sociology.diplomatic_envoy.title": "和平特使",
   "advancement.earth_sociology.diplomatic_envoy.desc": "获得外交信物，施展商队增益与休战冲击波。",
   "advancement.earth_sociology.metropolis_ascendant.title": "大都会印玺",
-  "advancement.earth_sociology.metropolis_ascendant.desc": "铸造宪章印玺，迈向鎏金大都会。"
+  "advancement.earth_sociology.metropolis_ascendant.desc": "铸造宪章印玺，迈向鎏金大都会。",
+  "message.earth_sociology.rally_need_town": "无法敲响城镇召集警钟：请先在周边安置至少 1 名村民或将宪章提升至 I 级。"
 }

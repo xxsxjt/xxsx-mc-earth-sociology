@@ -73,5 +73,6 @@
   "advancement.earth_sociology.diplomatic_envoy.title": "Envoy of Peace",
   "advancement.earth_sociology.diplomatic_envoy.desc": "Obtain a Diplomatic Token to invoke trade decrees and truce waves.",
   "advancement.earth_sociology.metropolis_ascendant.title": "Seal of the Metropolis",
-  "advancement.earth_sociology.metropolis_ascendant.desc": "Stamp a Charter Seal to elevate your settlement."
+  "advancement.earth_sociology.metropolis_ascendant.desc": "Stamp a Charter Seal to elevate your settlement.",
+  "message.earth_sociology.rally_need_town": "Cannot sound Civic Rally: settle at least 1 Villager nearby or reach Charter Tier I first."
 }

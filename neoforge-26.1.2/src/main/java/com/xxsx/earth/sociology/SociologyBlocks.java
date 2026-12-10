@@ -161,6 +161,12 @@ public final class SociologyBlocks {
                         player.sendOverlayMessage(Component.translatable("message.earth_sociology.rally_cooldown"));
                         return InteractionResult.SUCCESS;
                     }
+                    int liveVillagers = sl.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(32.0D)).size();
+                    if (state.getValue(TIER) < 1 && liveVillagers < 1) {
+                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.rally_need_town"));
+                        sl.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F, 0.75F);
+                        return InteractionResult.SUCCESS;
+                    }
                     be.markRally(now);
                     AABB area = new AABB(pos).inflate(32.0D);
                     int mobs = 0;
