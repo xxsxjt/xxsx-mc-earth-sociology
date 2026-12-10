@@ -1,5 +1,6 @@
 package com.xxsx.earth.sociology;
 
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import com.xxsx.earth.sociology.SociologyBlockEntities.SociologyStationBlockEntity;
 import com.xxsx.earth.sociology.SociologyRecipeCatalog.StationKind;
 import net.minecraft.core.BlockPos;
@@ -169,6 +170,17 @@ public final class SociologyBlocks {
             dropStationContents(level, pos, this);
             super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         }
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) {
+            return true;
+        }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            int tier = state.getValue(TIER);
+            return Math.min(15, Math.max(0, tier * 4 - 1));
+        }
+
     }
 
     public static final class GuildCounterBlock extends Block implements EntityBlock {
@@ -234,6 +246,16 @@ public final class SociologyBlocks {
             dropStationContents(level, pos, this);
             super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         }
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) {
+            return true;
+        }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+        }
+
     }
 
     public static final class MarketStallBlock extends Block implements EntityBlock {
@@ -299,5 +321,15 @@ public final class SociologyBlocks {
             dropStationContents(level, pos, this);
             super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         }
+        @Override
+        protected boolean hasAnalogOutputSignal(BlockState state) {
+            return true;
+        }
+
+        @Override
+        protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+            return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+        }
+
     }
 }
