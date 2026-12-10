@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_sociology:sociology/diplomatic_envoy"
+  "parent": "earth_sociology:sociology/diplomatic_envoy",
+  "rewards": {
+    "experience": 250
+  }
 }

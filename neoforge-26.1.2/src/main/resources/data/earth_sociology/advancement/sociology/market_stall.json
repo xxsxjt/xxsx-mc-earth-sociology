@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_sociology:sociology/root"
+  "parent": "earth_sociology:sociology/root",
+  "rewards": {
+    "experience": 40
+  }
 }
