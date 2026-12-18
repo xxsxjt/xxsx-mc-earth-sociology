@@ -18,6 +18,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Items;
@@ -171,15 +174,29 @@ public final class SociologyBlocks {
                     AABB area = new AABB(pos).inflate(32.0D);
                     int mobs = 0;
                     for (Monster m : sl.getEntitiesOfClass(Monster.class, area)) {
-                        m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
-                        m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 1));
-                        mobs++;
+                        if (SociologyItems.isSafeHostileTarget(m)) {
+                            m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
+                            m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 1));
+                            mobs++;
+                        }
                     }
                     for (Villager v : sl.getEntitiesOfClass(Villager.class, area)) {
                         v.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 1));
                         v.heal(6.0F);
                     }
-                    player.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 0));
+                    for (IronGolem g : sl.getEntitiesOfClass(IronGolem.class, area)) {
+                        g.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
+                        g.heal(10.0F);
+                    }
+                    for (TamableAnimal pet : sl.getEntitiesOfClass(TamableAnimal.class, area)) {
+                        if (pet.isTame()) {
+                            pet.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 1));
+                            pet.heal(6.0F);
+                        }
+                    }
+                    for (Player ally : sl.getEntitiesOfClass(Player.class, area)) {
+                        ally.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 0));
+                    }
                     sl.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.2F, 1.0F);
                     sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.25, pos.getZ() + 0.5, 24, 1.0, 0.5, 1.0, 0.05);
                     player.sendOverlayMessage(Component.translatable("message.earth_sociology.rally_bell", mobs));
@@ -192,11 +209,17 @@ public final class SociologyBlocks {
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-            if (stack.is(SociologyItems.CIVIC_LEDGER.get()) && !level.isClientSide()
+            if (!level.isClientSide() && player instanceof ServerPlayer sp
                     && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
-                player.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_live_status",
-                        state.getValue(TIER), be.prosperity(), be.nearbyVillagers(), be.treasuryEmeralds(), be.completedContracts()));
-                return InteractionResult.SUCCESS;
+                if (stack.is(SociologyItems.CIVIC_LEDGER.get())) {
+                    sp.sendOverlayMessage(Component.translatable("message.earth_sociology.charter_live_status",
+                            state.getValue(TIER), be.prosperity(), be.nearbyVillagers(),
+                            be.treasuryEmeralds(), SociologyEconomy.formatUpkeepClock(be.upkeepTicks())).withStyle(ChatFormatting.GOLD));
+                    return InteractionResult.SUCCESS;
+                }
+                if (!sp.isShiftKeyDown() && be.tryDirectFeed(sp, stack)) {
+                    return InteractionResult.SUCCESS;
+                }
             }
             return openStationMenu(level, pos, player);
         }
@@ -274,7 +297,11 @@ public final class SociologyBlocks {
                     int policy = be.cycleCivicPolicy();
                     sl.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.9F, 1.15F);
                     sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.35, 0.25, 0.35, 0.02);
-                    player.sendOverlayMessage(Component.translatable("message.earth_sociology.policy_" + policy));
+                    player.sendOverlayMessage(Component.translatable(
+                            "message.earth_sociology.policy_upkeep",
+                            Component.translatable("message.earth_sociology.policy_" + policy),
+                            SociologyEconomy.formatUpkeepClock(be.upkeepTicks())
+                    ).withStyle(be.upkeepTicks() > 0 ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -284,6 +311,18 @@ public final class SociologyBlocks {
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp
+                    && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                if (stack.is(SociologyItems.CIVIC_LEDGER.get())) {
+                    sp.sendOverlayMessage(Component.translatable("message.earth_sociology.guild_live_status",
+                            be.nearbyVillagers(), be.completedContracts(),
+                            SociologyEconomy.formatUpkeepClock(be.upkeepTicks())).withStyle(ChatFormatting.GOLD));
+                    return InteractionResult.SUCCESS;
+                }
+                if (!sp.isShiftKeyDown() && be.tryDirectFeed(sp, stack)) {
+                    return InteractionResult.SUCCESS;
+                }
+            }
             return openStationMenu(level, pos, player);
         }
 
@@ -366,7 +405,7 @@ public final class SociologyBlocks {
                         sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 12, 0.35, 0.25, 0.35, 0.03);
                         player.sendOverlayMessage(Component.translatable("message.earth_sociology.dividend_paid", paid));
                     } else {
-                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.dividend_empty"));
+                        player.sendOverlayMessage(Component.translatable("message.earth_sociology.dividend_progress", be.settledTrades() % SociologyEconomy.TRADES_PER_DIVIDEND, SociologyEconomy.TRADES_PER_DIVIDEND).withStyle(ChatFormatting.YELLOW));
                     }
                 }
                 return InteractionResult.SUCCESS;
@@ -377,6 +416,19 @@ public final class SociologyBlocks {
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp
+                    && level.getBlockEntity(pos) instanceof SociologyStationBlockEntity be) {
+                if (stack.is(SociologyItems.CIVIC_LEDGER.get())) {
+                    sp.sendOverlayMessage(Component.translatable("message.earth_sociology.market_live_status",
+                            be.nearbyVillagers(), be.settledTrades(), be.treasuryEmeralds(),
+                            be.settledTrades() % SociologyEconomy.TRADES_PER_DIVIDEND,
+                            SociologyEconomy.TRADES_PER_DIVIDEND).withStyle(ChatFormatting.GOLD));
+                    return InteractionResult.SUCCESS;
+                }
+                if (!sp.isShiftKeyDown() && be.tryDirectFeed(sp, stack)) {
+                    return InteractionResult.SUCCESS;
+                }
+            }
             return openStationMenu(level, pos, player);
         }
 

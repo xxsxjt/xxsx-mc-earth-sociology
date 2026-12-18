@@ -3,3 +3,4 @@ build/
 runs/
 *.log
 .DS_Store
+neoforge-26.1.2/libs/

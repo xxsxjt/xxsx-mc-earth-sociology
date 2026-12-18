@@ -1,0 +1,66 @@
+name: Build & Release Earth Sociology
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EARTH_CORE_TAG: v0.7.4-neoforge26.1.2
+      EARTH_CORE_JAR: earth-core-neoforge-26.1.2-beta.jar
+      EARTH_CORE_SHA256: 23cd8dee913be9cfe252893da176017fca3e6289825225072290dc3e8a3af4c5
+      GRADLE_OPTS: -Xmx2g
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Fetch released Earth Core jar and verify SHA-256
+        run: |
+          mkdir -p neoforge-26.1.2/libs
+          curl -fSL "https://github.com/xxsxjt/xxsx-mc-earth-core/releases/download/${EARTH_CORE_TAG}/${EARTH_CORE_JAR}" \
+            -o "neoforge-26.1.2/libs/${EARTH_CORE_JAR}"
+          printf '%s  neoforge-26.1.2/libs/%s\n' "${EARTH_CORE_SHA256}" "${EARTH_CORE_JAR}" | sha256sum -c -
+
+      - name: Set up Gradle 9.2.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Check, Test & Build (NeoForge 26.1.2 / JDK 25)
+        working-directory: neoforge-26.1.2
+        run: gradle check build -PdisableRecompilation=true --no-daemon
+
+      - name: Verify built JAR size & SHA-256
+        run: |
+          JAR_PATH="neoforge-26.1.2/build/libs/earth-sociology-neoforge-26.1.2-beta.jar"
+          test -f "${JAR_PATH}"
+          ls -lh "${JAR_PATH}"
+          wc -c "${JAR_PATH}"
+          sha256sum "${JAR_PATH}"
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: earth-sociology-neoforge-26.1.2
+          path: neoforge-26.1.2/build/libs/earth-sociology-neoforge-26.1.2-beta.jar
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: neoforge-26.1.2/build/libs/earth-sociology-neoforge-26.1.2-beta.jar
+          generate_release_notes: true

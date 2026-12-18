@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.6.4'
+version = '0.9.5'
 group = 'com.xxsx.earth.sociology'
 base.archivesName = 'earth-sociology-neoforge-26.1.2'
 
@@ -16,7 +16,10 @@ sourceSets {
 }
 
 neoForge {
-    version = '26.1.2.124'
+    enable {
+        version = '26.1.2.124'
+        disableRecompilation = providers.gradleProperty('disableRecompilation').map(Boolean::parseBoolean).getOrElse(false)
+    }
     runs {
         server {
             server()

@@ -95,7 +95,8 @@ public final class SociologyStationMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        if (buttonId == BUTTON_WITHDRAW_TREASURY && serverEntity != null && kind == StationKind.TOWN_CHARTER_BOARD) {
+        if (buttonId == BUTTON_WITHDRAW_TREASURY && serverEntity != null
+                && (kind == StationKind.TOWN_CHARTER_BOARD || kind == StationKind.MARKET_STALL)) {
             return serverEntity.withdrawTreasuryToOutput(16) > 0;
         }
         return false;
@@ -110,6 +111,8 @@ public final class SociologyStationMenu extends AbstractContainerMenu {
     public int treasuryEmeralds() { return data.get(4); }
     public int nearbyVillagers() { return data.get(5); }
     public int completedContracts() { return data.get(6); }
+    public int upkeepTicks() { return data.get(7); }
+    public int settledTrades() { return data.get(8); }
 
     @Override
     public boolean stillValid(Player player) { return container.stillValid(player); }
