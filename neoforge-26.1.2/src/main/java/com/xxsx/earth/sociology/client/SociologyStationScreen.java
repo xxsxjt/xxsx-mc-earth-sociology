@@ -13,6 +13,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -72,7 +73,9 @@ public final class SociologyStationScreen extends AbstractContainerScreen<Sociol
         this.addRenderableWidget(Button.builder(Component.literal("?"), b -> {
             this.showGuide = !this.showGuide;
             updateGuideButtons();
-        }).bounds(this.leftPos + this.imageWidth - 20, this.topPos + 4, 15, 13).build());
+        }).bounds(this.leftPos + this.imageWidth - 20, this.topPos + 3, 16, 16)
+                .tooltip(Tooltip.create(Component.translatable("screen.earth_sociology.guide.title")))
+                .build());
 
         int gx = guidePanelX();
         int gy = this.topPos + 6;
