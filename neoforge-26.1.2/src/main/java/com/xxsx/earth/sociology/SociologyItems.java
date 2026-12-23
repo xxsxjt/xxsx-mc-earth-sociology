@@ -193,10 +193,11 @@ public final class SociologyItems {
                 sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 18, 1.2, 0.5, 1.2, 0.04);
                 sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.1, player.getZ(), 12, 1.0, 0.4, 1.0, 0.03);
             }
+            ItemStack cooldownItem = stack.copyWithCount(1);
             if (!player.isCreative()) {
                 stack.shrink(1);
             }
-            player.getCooldowns().addCooldown(stack, 40);
+            player.getCooldowns().addCooldown(cooldownItem, 40);
             player.sendOverlayMessage(Component.translatable("message.earth_sociology.diplomatic_inspect", villagers.size()));
             return InteractionResult.SUCCESS;
         }

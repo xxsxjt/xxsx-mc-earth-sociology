@@ -441,6 +441,7 @@ public final class SociologyBlockEntities {
 
             if (order.treasuryDelta() > 0 && treasuryEmeralds + order.treasuryDelta() > 999) {
                 statusCode = STATUS_OUTPUT_FULL;
+                if (dirty) setChanged();
                 return;
             }
 
@@ -450,6 +451,7 @@ public final class SociologyBlockEntities {
             if ((!out0.isEmpty() && !canFitOutput(SLOT_OUT_0, out0))
                     || (!out1.isEmpty() && !canFitOutput(SLOT_OUT_1, out1))) {
                 statusCode = STATUS_OUTPUT_FULL;
+                if (dirty) setChanged();
                 return;
             }
 
